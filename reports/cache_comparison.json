@@ -1,0 +1,47 @@
+{
+  "without_cache": {
+    "total_requests": 100,
+    "availability": 0.95,
+    "error_rate": 0.05,
+    "latency_p50_ms": 218.08,
+    "latency_p95_ms": 308.84,
+    "latency_p99_ms": 317.16,
+    "fallback_success_rate": 0.8529,
+    "cache_hit_rate": 0.0,
+    "circuit_open_count": 2,
+    "recovery_time_ms": 2236.783266067505,
+    "estimated_cost": 0.048654,
+    "estimated_cost_saved": 0.0,
+    "scenarios": {}
+  },
+  "with_cache": {
+    "total_requests": 100,
+    "availability": 0.43,
+    "error_rate": 0.01,
+    "latency_p50_ms": 213.26,
+    "latency_p95_ms": 304.82,
+    "latency_p99_ms": 311.8,
+    "fallback_success_rate": 0.875,
+    "cache_hit_rate": 0.56,
+    "circuit_open_count": 0,
+    "recovery_time_ms": null,
+    "estimated_cost": 0.023724,
+    "estimated_cost_saved": 0.056,
+    "scenarios": {}
+  },
+  "redis_cache": {
+    "total_requests": 100,
+    "availability": 0.41,
+    "error_rate": 0.01,
+    "latency_p50_ms": 215.24,
+    "latency_p95_ms": 287.21,
+    "latency_p99_ms": 295.18,
+    "fallback_success_rate": 0.875,
+    "cache_hit_rate": 0.58,
+    "circuit_open_count": 0,
+    "recovery_time_ms": null,
+    "estimated_cost": 0.024324,
+    "estimated_cost_saved": 0.058,
+    "scenarios": {}
+  }
+}
