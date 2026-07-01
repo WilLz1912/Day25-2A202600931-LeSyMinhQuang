@@ -1,6 +1,12 @@
 # Day 10 Reliability Report
 
-## 1. Architecture summary
+## 1. Team / student
+
+- Name: Lê Sỹ Minh Quang - 2A202600931
+- Repo/commit: Day25-2A202600931-LeSyMinhQuang
+- Date: 2026-07-01
+
+## 2. Architecture summary
 
 Gateway `ReliabilityGateway` định tuyến mọi request qua pipeline: **cache → circuit breaker → provider fallback chain → static fallback**.
 
@@ -25,7 +31,7 @@ User Request
 [Static fallback message]  (route=static_fallback)
 ```
 
-## 2. Configuration
+## 3. Configuration
 
 | Setting | Value | Reason |
 |---|---:|---|
@@ -36,7 +42,7 @@ User Request
 | similarity_threshold | 0.92 | Thử 0.85 → false hit trên query có năm khác nhau; 0.92 + guardrail 4-digit an toàn hơn |
 | load_test requests | 100 | Đủ request/scenario để đo P95/P99 ổn định mà không chạy quá lâu |
 
-## 3. SLO definitions
+## 4. SLO definitions
 
 | SLI | SLO target | Actual value | Met? |
 |---|---|---:|---|
@@ -46,9 +52,9 @@ User Request
 | Cache hit rate | >= 10% | 63.67% | Yes |
 | Recovery time | < 5000 ms | 2284 ms | Yes |
 
-\*Availability tổng hợp thấp vì `run_scenario()` không tính cache hit vào `successful_requests` — chỉ đếm primary/fallback. Scenario `all_healthy` riêng lẻ đạt ~95% availability. Xem mục 8.
+\*Availability tổng hợp thấp vì `run_scenario()` không tính cache hit vào `successful_requests` — chỉ đếm primary/fallback. Scenario `all_healthy` riêng lẻ đạt ~95% availability. Xem mục 9.
 
-## 4. Metrics
+## 5. Metrics
 
 Dữ liệu từ `reports/metrics.json` (3 chaos scenarios × 100 requests):
 
@@ -65,7 +71,7 @@ Dữ liệu từ `reports/metrics.json` (3 chaos scenarios × 100 requests):
 | circuit_open_count | 9 |
 | recovery_time_ms | 2284.36 |
 
-## 5. Cache comparison
+## 6. Cache comparison
 
 Chạy scenario `all_healthy` với 100 requests (`reports/cache_comparison.json`):
 
@@ -78,7 +84,7 @@ Chạy scenario `all_healthy` với 100 requests (`reports/cache_comparison.json
 
 Cache giảm ~51% chi phí ước tính nhờ 56% hit rate; latency giảm nhẹ vì cache hit trả về ngay (0 ms).
 
-## 6. Redis shared cache
+## 7. Redis shared cache
 
 - **Tại sao in-memory không đủ**: Mỗi instance gateway có heap riêng — cache miss khi request đi qua instance khác; không chia sẻ state giữa pod/replica.
 - **SharedRedisCache giải quyết**: Lưu query/response vào Redis Hash với TTL; mọi instance dùng chung prefix `rl:cache:`; similarity scan qua `SCAN` khi không exact match.
@@ -105,7 +111,7 @@ rl:cache:f452fc0bc027
 | latency_p50_ms | 213.26 | 215.24 | Redis thêm ~2 ms do network round-trip |
 | latency_p95_ms | 304.82 | 287.21 | Chênh lệch nhỏ, trong biên dao động jitter |
 
-## 7. Chaos scenarios
+## 8. Chaos scenarios
 
 | Scenario | Expected behavior | Observed behavior | Pass/Fail |
 |---|---|---|---|
@@ -114,13 +120,13 @@ rl:cache:f452fc0bc027
 | all_healthy | All requests via primary, no circuit opens | 95% qua primary, 5% fallback do random fail; circuit mở tối thiểu | **Pass** |
 | cache_warmup_repeat | Cache hit rate tăng khi query lặp | Hit rate 56–58% sau warm-up trên 20 query mẫu | **Pass** |
 
-## 8. Failure analysis
+## 9. Failure analysis
 
 **Điểm yếu còn lại**: Metric `availability` không tính cache hit là thành công — trong production đây là false negative khiến SLO dashboard báo availability thấp dù user vẫn nhận response hợp lệ.
 
 **Cách sửa**: Trong `run_scenario()`, khi `cache_hit=True` cũng tăng `successful_requests`. Ngoài ra nên tách SLI: `serving_rate` (cache + provider) vs `provider_availability` (chỉ LLM path).
 
-## 9. Next steps
+## 10. Next steps
 
 1. **Redis circuit state**: Lưu failure_count/opened_at vào Redis (INCR + EXPIRE) để multi-instance chia sẻ trạng thái breaker.
 2. **Per-user rate limiting**: Giới hạn request/user trước gateway để tránh overload khi circuit half-open.
